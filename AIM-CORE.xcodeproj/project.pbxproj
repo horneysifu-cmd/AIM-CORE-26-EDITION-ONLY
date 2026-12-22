@@ -1,0 +1,309 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		AC0000000000000000000064 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = App.swift;
+			sourceTree = "<group>";
+		};
+		AC00000000000000000000C8 = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000064;
+		};
+		AC0000000000000000000065 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ContentView.swift;
+			sourceTree = "<group>";
+		};
+		AC00000000000000000000C9 = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000065;
+		};
+		AC0000000000000000000066 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = helpers/Localization.swift;
+			sourceTree = "<group>";
+		};
+		AC00000000000000000000CA = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000066;
+		};
+		AC0000000000000000000067 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = views/DesignSystem.swift;
+			sourceTree = "<group>";
+		};
+		AC00000000000000000000CB = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000067;
+		};
+		AC0000000000000000000068 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = views/LicenseViews.swift;
+			sourceTree = "<group>";
+		};
+		AC00000000000000000000CC = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000068;
+		};
+		AC0000000000000000000069 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = views/SettingsView.swift;
+			sourceTree = "<group>";
+		};
+		AC00000000000000000000CD = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000069;
+		};
+		AC000000000000000000006A = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			path = Assets.xcassets;
+			sourceTree = "<group>";
+		};
+		AC00000000000000000000CE = {
+			isa = PBXBuildFile;
+			fileRef = AC000000000000000000006A;
+		};
+		AC000000000000000000006B = {
+			isa = PBXFileReference;
+			lastKnownFileType = video.mp4;
+			path = Resources/background.mp4;
+			sourceTree = "<group>";
+		};
+		AC00000000000000000000CF = {
+			isa = PBXBuildFile;
+			fileRef = AC000000000000000000006B;
+		};
+		AC000000000000000000006C = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Info.plist;
+			sourceTree = "<group>";
+		};
+		AC000000000000000000000B = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = "AIM CORE.app";
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		AC000000000000000000000C = {
+			isa = PBXGroup;
+			children = (
+				AC000000000000000000000D,
+				AC000000000000000000000E,
+			);
+			sourceTree = "<group>";
+		};
+		AC000000000000000000000D = {
+			isa = PBXGroup;
+			children = (
+				AC0000000000000000000064,
+				AC0000000000000000000065,
+				AC0000000000000000000066,
+				AC0000000000000000000067,
+				AC0000000000000000000068,
+				AC0000000000000000000069,
+				AC000000000000000000006A,
+				AC000000000000000000006B,
+				AC000000000000000000006C,
+			);
+			path = ThreeOneOSSix;
+			sourceTree = "<group>";
+		};
+		AC000000000000000000000E = {
+			isa = PBXGroup;
+			children = (
+				AC000000000000000000000B,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AC000000000000000000000F = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AC00000000000000000000C8,
+				AC00000000000000000000C9,
+				AC00000000000000000000CA,
+				AC00000000000000000000CB,
+				AC00000000000000000000CC,
+				AC00000000000000000000CD,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AC0000000000000000000010 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AC0000000000000000000011 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AC00000000000000000000CE,
+				AC00000000000000000000CF,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AC0000000000000000000014 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				SWIFT_COMPILATION_MODE = singlefile;
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+			};
+			name = Debug;
+		};
+		AC0000000000000000000016 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 37;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ThreeOneOSSix/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 3.2.10;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aimcore.preview;
+				PRODUCT_NAME = "AIM CORE";
+				PRODUCT_MODULE_NAME = AimCorePreview;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				ENABLE_PREVIEWS = YES;
+			};
+			name = Debug;
+		};
+		AC0000000000000000000015 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		AC0000000000000000000017 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 37;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ThreeOneOSSix/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 3.2.10;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aimcore.preview;
+				PRODUCT_NAME = "AIM CORE";
+				PRODUCT_MODULE_NAME = AimCorePreview;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				ENABLE_PREVIEWS = YES;
+			};
+			name = Release;
+		};
+		AC000000000000000000001E = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AC0000000000000000000014,
+				AC0000000000000000000015,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AC000000000000000000001F = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AC0000000000000000000016,
+				AC0000000000000000000017,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AC0000000000000000000002 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AC000000000000000000001F;
+			buildPhases = (
+				AC000000000000000000000F,
+				AC0000000000000000000010,
+				AC0000000000000000000011,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = "AIM-CORE";
+			productName = "AIM CORE";
+			productReference = AC000000000000000000000B;
+			productType = "com.apple.product-type.application";
+		};
+		AC0000000000000000000001 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					AC0000000000000000000002 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = AC000000000000000000001E;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				pt,
+				ar,
+				bn,
+				es,
+				tr,
+			);
+			mainGroup = AC000000000000000000000C;
+			productRefGroup = AC000000000000000000000E;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AC0000000000000000000002,
+			);
+		};
+	};
+	rootObject = AC0000000000000000000001;
+}

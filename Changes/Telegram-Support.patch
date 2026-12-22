@@ -1,0 +1,235 @@
+diff --git a/ThreeOneOSSix/helpers/LicenseAPI.swift b/ThreeOneOSSix/helpers/LicenseAPI.swift
+index 4f3e688..3d56f0c 100644
+--- a/ThreeOneOSSix/helpers/LicenseAPI.swift
++++ b/ThreeOneOSSix/helpers/LicenseAPI.swift
+@@ -76,2 +76,24 @@ private final class LicenseRedirectDelegate: NSObject, URLSessionTaskDelegate {
+ 
++// Only explicit invalid-key responses are eligible for the support shortcut.
++// A generic 401/403, a transport error and an expired session do not qualify.
++struct RejectedActivationKey: Error {
++    static func matches(_ raw: String) -> Bool {
++        let code = raw.lowercased()
++            .split(whereSeparator: { !$0.isLetter && !$0.isNumber })
++            .joined(separator: " ")
++        switch code {
++        case "invalid license", "invalid license key", "invalid key",
++             "license invalid", "license key invalid", "key invalid",
++             "license is invalid", "license key is invalid", "key is invalid",
++             "wrong key", "wrong license key", "incorrect key", "incorrect license key",
++             "key not found", "license not found", "license key not found",
++             "unknown license key", "unknown license", "invalid activation key",
++             "please enter a valid license key", "enter a valid license key":
++            return true
++        default:
++            return false
++        }
++    }
++}
++
+ final class AccessChannel {
+@@ -334,3 +356,17 @@ final class AccessChannel {
+         let inner = try box.unpack(data, publicKey: configuration.responsePublicKey)
+-        try validate(response: response, data: inner)
++        do {
++            try validate(response: response, data: inner)
++        } catch {
++            // Preserve the rejection, distinguishing only explicit key failures on activation.
++            if (Response.self == PendingActivation.self || Response.self == ActivationStatusResponse.self),
++               let http = response as? HTTPURLResponse,
++               [400, 401, 403, 404, 422].contains(http.statusCode),
++               let raw = try? JSONSerialization.jsonObject(with: inner),
++               let details = raw as? [String: Any],
++               ["code", "error", "message"].compactMap({ details[$0] as? String })
++                   .contains(where: RejectedActivationKey.matches) {
++                throw RejectedActivationKey()
++            }
++            throw error
++        }
+         do {
+diff --git a/ThreeOneOSSix/helpers/LicenseSessionController.swift b/ThreeOneOSSix/helpers/LicenseSessionController.swift
+index dd98590..6ce158d 100644
+--- a/ThreeOneOSSix/helpers/LicenseSessionController.swift
++++ b/ThreeOneOSSix/helpers/LicenseSessionController.swift
+@@ -5,2 +5,15 @@ import UIKit
+ 
++// This count lasts for the current activation session only.
++struct ActivationHelpAttempts {
++    private(set) var count = 0
++
++    mutating func rejected() {
++        count = (count == 1) ? 2 : 1
++    }
++
++    mutating func reset() {
++        count = 0
++    }
++}
++
+ enum LicenseGateState: Equatable {
+@@ -21,2 +34,8 @@ final class LicenseSessionController: ObservableObject {
+     @Published var errorMessage: String?
++    @Published private(set) var activationHelp = ActivationHelpAttempts()
++
++    private func recordRejectedKey() {
++        errorMessage = "Invalid License"
++        activationHelp.rejected()
++    }
+ 
+@@ -116,2 +135,4 @@ final class LicenseSessionController: ObservableObject {
+             await completePendingActivation()
++        } catch is RejectedActivationKey {
++            recordRejectedKey()
+         } catch {
+@@ -165,6 +186,14 @@ final class LicenseSessionController: ObservableObject {
+             default:
+-                abandonPendingActivation(
+-                    message: "Activation did not complete. Enter your license key to try again."
+-                )
++                if RejectedActivationKey.matches(response.status) {
++                    abandonPendingActivation(message: nil)
++                    recordRejectedKey()
++                } else {
++                    abandonPendingActivation(
++                        message: "Activation did not complete. Enter your license key to try again."
++                    )
++                }
+             }
++        } catch is RejectedActivationKey {
++            abandonPendingActivation(message: nil)
++            recordRejectedKey()
+         } catch LicenseClientError.unauthorized,
+@@ -214,2 +243,3 @@ final class LicenseSessionController: ObservableObject {
+     func logout() {
++        activationHelp.reset()
+         sessionGeneration += 1
+@@ -434,2 +464,3 @@ final class LicenseSessionController: ObservableObject {
+         pendingActivation = nil
++        activationHelp.reset()
+         state = .authenticated
+diff --git a/ThreeOneOSSix/helpers/Localization.swift b/ThreeOneOSSix/helpers/Localization.swift
+index 1999496..aff90a3 100644
+--- a/ThreeOneOSSix/helpers/Localization.swift
++++ b/ThreeOneOSSix/helpers/Localization.swift
+@@ -79,2 +79,3 @@ enum AppLanguage: String, CaseIterable, Identifiable {
+             "en": [
++                "support.next_attempt": "One more invalid key will open a Telegram draft for @SIFU_IOS. Nothing is sent automatically.",
+                 "settings.appearance": "Appearance",
+@@ -115,2 +116,3 @@ enum AppLanguage: String, CaseIterable, Identifiable {
+             "pt": [
++                "support.next_attempt": "Mais uma chave inválida abrirá um rascunho no Telegram para @SIFU_IOS. Nada será enviado automaticamente.",
+                 "settings.appearance": "Aparência",
+@@ -151,2 +153,3 @@ enum AppLanguage: String, CaseIterable, Identifiable {
+             "ar": [
++                "support.next_attempt": "إدخال مفتاح غير صالح مرة أخرى سيفتح مسودة في تيليجرام إلى ‎@SIFU_IOS. لن تُرسل الرسالة تلقائيًا.",
+                 "settings.appearance": "المظهر",
+@@ -187,2 +190,3 @@ enum AppLanguage: String, CaseIterable, Identifiable {
+             "bn": [
++                "support.next_attempt": "আর একবার ভুল কী দিলে Telegram-এ @SIFU_IOS-এর চ্যাটে খসড়া খুলবে। মেসেজ নিজে থেকে যাবে না।",
+                 "settings.appearance": "চেহারা",
+@@ -223,2 +227,3 @@ enum AppLanguage: String, CaseIterable, Identifiable {
+             "es": [
++                "support.next_attempt": "Otra clave incorrecta abrirá un borrador en Telegram para @SIFU_IOS. No se enviará automáticamente.",
+                 "settings.appearance": "Apariencia",
+@@ -259,2 +264,3 @@ enum AppLanguage: String, CaseIterable, Identifiable {
+             "tr": [
++                "support.next_attempt": "Bir yanlış anahtar daha girerseniz Telegram’da @SIFU_IOS için taslak açılır. Mesaj otomatik gönderilmez.",
+                 "settings.appearance": "Görünüm",
+diff --git a/ThreeOneOSSix/views/LicenseViews.swift b/ThreeOneOSSix/views/LicenseViews.swift
+index d975ed6..cb2e483 100644
+--- a/ThreeOneOSSix/views/LicenseViews.swift
++++ b/ThreeOneOSSix/views/LicenseViews.swift
+@@ -176,2 +176,3 @@ struct LicenseActivationView: View {
+     @State private var licenseKey = ""
++    @State private var submittingKey = false
+     @State private var showSettings = false
+@@ -257,4 +258,7 @@ struct LicenseActivationView: View {
+                                 Button {
+-                                    Task {
+-                                        _ = await session.beginActivation(licenseKey: licenseKey)
++                                    guard !submittingKey, !session.isWorking else { return }
++                                    submittingKey = true
++                                    Task { @MainActor in
++                                        defer { submittingKey = false }
++                                        await session.beginActivation(licenseKey: licenseKey)
+                                         if session.state == .authenticated {
+@@ -281,3 +285,3 @@ struct LicenseActivationView: View {
+                                 .buttonStyle(.plain)
+-                                .disabled(session.isWorking || licenseKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
++                                .disabled(submittingKey || session.isWorking || licenseKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                                  .padding(.top, 10)
+@@ -302,2 +306,3 @@ struct LicenseActivationView: View {
+ 
++                            ActivationSupportHint(count: session.activationHelp.count)
+                             Spacer(minLength: 36)
+@@ -545 +550,71 @@ struct RequiredContentUpdateView: View {
+ }
++
++// No form values, license data or device identifiers are used to build either link.
++private enum ActivationSupportLink {
++    static let username = "SIFU_IOS"
++    static let draft = "Hello brother, I’m having trouble setting up the AIM CORE panel. Could you please help me?"
++
++    static func url(native: Bool) -> URL? {
++        var target = URLComponents()
++        target.scheme = native ? "tg" : "https"
++        target.host = native ? "resolve" : "t.me"
++        target.path = native ? "" : "/" + username
++        var items: [URLQueryItem] = []
++        if native { items.append(URLQueryItem(name: "domain", value: username)) }
++        items.append(URLQueryItem(name: "text", value: draft))
++        target.queryItems = items
++        return target.url
++    }
++}
++
++private struct ActivationSupportHint: View {
++    @Environment(\.appLanguage) private var language
++    @Environment(\.openURL) private var openURL
++    let count: Int
++    @State private var needsManualContact = false
++
++    var body: some View {
++        VStack(spacing: 8) {
++            if count == 1 {
++                Text(language.text("support.next_attempt"))
++                    .font(.footnote)
++                    .multilineTextAlignment(.center)
++                    .foregroundStyle(AppTheme.secondaryText)
++            } else if count == 2 {
++                Button(action: openChat) {
++                    Label("Telegram · @" + ActivationSupportLink.username, systemImage: "paperplane.fill")
++                        .font(.subheadline.weight(.semibold))
++                        .foregroundStyle(AppTheme.primaryText)
++                        .frame(minHeight: 44)
++                }
++                .buttonStyle(.plain)
++                if needsManualContact {
++                    Text(ActivationSupportLink.draft)
++                        .font(.footnote)
++                        .foregroundStyle(AppTheme.secondaryText)
++                        .textSelection(.enabled)
++                }
++            }
++        }
++        .frame(maxWidth: .infinity)
++        .onChange(of: count) { newValue in
++            needsManualContact = false
++            if newValue == 2 { openChat() }
++        }
++    }
++
++    private func openChat() {
++        guard let native = ActivationSupportLink.url(native: true),
++              let web = ActivationSupportLink.url(native: false) else {
++            needsManualContact = true
++            return
++        }
++        openURL(native) { opened in
++            if !opened {
++                openURL(web) { accepted in
++                    needsManualContact = !accepted
++                }
++            }
++        }
++    }
++}
