@@ -1,0 +1,13 @@
+// Public client configuration for the SIFU iOS server. Private keys stay on the server.
+LICENSE_SERVER_BASE_URL = https:/$()/dashboard.160-236-59-174.sslip.io
+CONTENT_MANIFEST_PUBLIC_KEY = 9ceA6+96lwrJyf2hVF164cnxrBwsQLPuuhI9C4WVMbI=
+RESPONSE_RSA3072_PUBLIC_KEY = MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAxlrJlumsl4d6/IFCVgE51nokEgeMu5ZFV3CxBOC6P8BxBzzh346UiGE1cydy4aOHIOFHk3r778vcN4Vtl0i8qy7DmXP+RKU4sWy1P12crGyL7SfKo1+6oBFpeTMTimDKF5Hh72/fGL0Mwj9LLQgX+hXgIaNyM/R5w2BoTBm0ogujhlciTtI/O6uhM7JDIrMwd6XTSNCHnZjgm5WXGkQJmjARqqpcazEecjMie9USPM5ICyLOmV3sFihBGEe+F2NrW8irC5e6z5O6aRotOmL+lslzZKWE+fVY3vZ8i4BcXyLZeidnfXCuZrRalombepTUUOkg8qnVcW0B8B3JXfGdCXUv/WFps/gHHMM4htbxxYOoxmhr5betbgQwcMa7oY1Ck384rwmw0oqLx3NHLUPSRxPdldvofuwbLt7gjVPuSQTB5udeokwpJNtbFtEYhgdWVoX19MviNLxEjd9DH67ejwqLIGXsVD+t8P3Xfdbhe/Z3rrens7ATZFxWSunohVf3AgMBAAE=
+// Leaf SPKI pin for dashboard.160-236-59-174.sslip.io, captured 2026-12-14.
+// Only one pin: if the VPS's TLS cert is renewed with a NEW key (not just a
+// renewed cert on the same key), this SPKI hash changes and the app will
+// reject every connection until this value is refreshed. Re-derive with:
+//   echo | openssl s_client -connect dashboard.160-236-59-174.sslip.io:443 \
+//     -servername dashboard.160-236-59-174.sslip.io 2>/dev/null \
+//     | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der \
+//     | openssl dgst -sha256
+TLS_PIN_SPKI_SHA256 = 199a1def22a70b3b1aab1a280415fe1bb195f798c89947ab170227d9b36fd0ac
