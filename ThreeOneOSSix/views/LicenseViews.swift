@@ -1,4 +1,5 @@
 import SwiftUI
+import Foundation
 
 // Simulate failed submissions without accepting a key.
 struct LicenseActivationView: View {
@@ -115,24 +116,6 @@ struct ActivationHelpAttempts {
 
     mutating func reset() {
         count = 0
-    }
-}
-
-// No form values, license data or device identifiers are used to build either link.
-private enum ActivationSupportLink {
-    static let username = "SIFU_IOS"
-    static let draft = "Hello brother, I’m having trouble setting up the AIM CORE panel. Could you please help me?"
-
-    static func url(native: Bool) -> URL? {
-        var target = URLComponents()
-        target.scheme = native ? "tg" : "https"
-        target.host = native ? "resolve" : "t.me"
-        target.path = native ? "" : "/" + username
-        var items: [URLQueryItem] = []
-        if native { items.append(URLQueryItem(name: "domain", value: username)) }
-        items.append(URLQueryItem(name: "text", value: draft))
-        target.queryItems = items
-        return target.url
     }
 }
 
