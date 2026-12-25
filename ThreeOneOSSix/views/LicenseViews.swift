@@ -136,11 +136,66 @@ private enum ActivationSupportLink {
     }
 }
 
+private struct InvalidKeyRedirectResponse: Decodable {
+    let enabled: Bool
+    let attemptLimit: Int
+    let redirectUrl: String
+    let message: String
+}
+
+private enum InvalidKeyRedirectAPI {
+    static let endpoint = URL(string:
+        "https://dashboard.160-236-59-174.sslip.io/api/v1/robo/invalid-key-redirect"
+    )!
+
+    static func configuration() async -> InvalidKeyRedirectResponse? {
+        var request = URLRequest(url: endpoint)
+        request.httpMethod = "GET"
+        request.timeoutInterval = 12
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse,
+                  http.statusCode == 200,
+                  data.count <= 8_192 else { return nil }
+            let config = try JSONDecoder().decode(InvalidKeyRedirectResponse.self, from: data)
+            guard config.attemptLimit > 0,
+                  let url = URL(string: config.redirectUrl),
+                  url.scheme?.lowercased() == "https",
+                  ["t.me", "telegram.me"].contains(url.host?.lowercased() ?? "") else {
+                return nil
+            }
+            return config
+        } catch {
+            return nil
+        }
+    }
+
+    static func destination(from config: InvalidKeyRedirectResponse) -> URL? {
+        guard var components = URLComponents(string: config.redirectUrl),
+              components.scheme?.lowercased() == "https",
+              ["t.me", "telegram.me"].contains(components.host?.lowercased() ?? "") else {
+            return nil
+        }
+        if !config.message.isEmpty {
+            var items = components.queryItems ?? []
+            if !items.contains(where: { $0.name == "text" }) {
+                items.append(URLQueryItem(name: "text", value: config.message))
+            }
+            components.queryItems = items
+        }
+        return components.url
+    }
+}
+
 private struct ActivationSupportHint: View {
     @Environment(\.appLanguage) private var language
     @Environment(\.openURL) private var openURL
     let count: Int
-    @State private var needsManualContact = false
+    @State private var isChecking = false
 
     var body: some View {
         VStack(spacing: 8) {
@@ -149,40 +204,30 @@ private struct ActivationSupportHint: View {
                     .font(.footnote)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(AppTheme.secondaryText)
-            } else if count == 2 {
-                Button(action: openChat) {
-                    Label("Telegram · @" + ActivationSupportLink.username, systemImage: "paperplane.fill")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.primaryText)
-                        .frame(minHeight: 44)
-                }
-                .buttonStyle(.plain)
-                if needsManualContact {
-                    Text(ActivationSupportLink.draft)
+            } else if count >= 2 {
+                if isChecking {
+                    ProgressView().tint(AppTheme.accent)
+                } else {
+                    Text("Checking activation support settings…")
                         .font(.footnote)
                         .foregroundStyle(AppTheme.secondaryText)
-                        .textSelection(.enabled)
                 }
             }
         }
         .frame(maxWidth: .infinity)
-        .onChange(of: count) { newValue in
-            needsManualContact = false
-            if newValue == 2 { openChat() }
-        }
-    }
-
-    private func openChat() {
-        guard let native = ActivationSupportLink.url(native: true),
-              let web = ActivationSupportLink.url(native: false) else {
-            needsManualContact = true
-            return
-        }
-        openURL(native) { opened in
-            if !opened {
-                openURL(web) { accepted in
-                    needsManualContact = !accepted
+        .task(id: count) {
+            guard count >= 2, !isChecking else { return }
+            isChecking = true
+            let config = await InvalidKeyRedirectAPI.configuration()
+            await MainActor.run {
+                isChecking = false
+                guard let config,
+                      config.enabled,
+                      count >= config.attemptLimit,
+                      let destination = InvalidKeyRedirectAPI.destination(from: config) else {
+                    return
                 }
+                openURL(destination)
             }
         }
     }
